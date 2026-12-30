@@ -337,6 +337,7 @@ document.addEventListener(
 );
 visualViewport?.addEventListener('resize', () => E && posTb());
 addEventListener('resize', () => {
+  barPad();
   if (E) {
     size();
     shift();

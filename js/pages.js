@@ -57,9 +57,6 @@ const langB = () => {
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-lang]')) return;
   langPick = lang === 'en' ? 'zh' : 'en';
-  try {
-    localStorage.setItem('proof-view-lang', langPick);
-  } catch (x) {}
   if (!E) return route();
   setLang(langPick, 1);
   const s = () => document.querySelector('.scroll'),

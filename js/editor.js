@@ -98,9 +98,7 @@ function shell() {
       panel();
     }
   };
-  new ResizeObserver(([e]) => document.documentElement.style.setProperty('--dh', e.target.offsetHeight + 'px')).observe(
-    document.querySelector('.dock'),
-  );
+  new ResizeObserver(barPad).observe(document.querySelector('.dock'));
   $('zo').onclick = () => zoom(!E.one);
   if (!ro) {
     $('bk').onclick = () => (loc.hash = '#/');
@@ -319,6 +317,22 @@ const rhtml = (x, p) => {
 };
 const col = (c, d) => (/^#[0-9a-f]{6}$/i.test(c) ? c : d),
   num = (n, d, a, b) => (Number.isFinite(+n) && +n >= a && +n <= b ? +n : d);
+// 修改後的文字一律深藍色，看得出是改過的。例外：使用者自己選過顏色（style.cu=1），或底色太深、深藍色看不清楚時用截圖原本的字色
+// 舊標註沒有 cu，分不出是自己選的還是從截圖讀的；有明顯色彩的當作自己選的，不去動它
+const NEW = '#123a7a',
+  lum = (c) =>
+    [1, 3, 5]
+      .map((i) => parseInt(c.slice(i, i + 2), 16) / 255)
+      .reduce((n, v, i) => n + (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i], 0),
+  vivid = (c) => {
+    const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    return Math.max(...v) - Math.min(...v) > 60;
+  },
+  ink = (s) => {
+    const c = col(s.c);
+    if (c && (s.cu || (s.cu == null && vivid(c)))) return c;
+    return (lum(col(s.bg, '#ffffff')) + 0.05) / (lum(NEW) + 0.05) < 3 ? c || '#ffffff' : NEW;
+  };
 const inner = (m, p) =>
   m.style.del
     ? `<em>${h(m.before || m.after || tt('（刪除這一段）'))}</em>`
@@ -332,7 +346,7 @@ const css = (m, p) => {
     `left:${c(m.x)}%;top:${(m.y / p.h) * 100}%;width:${c(m.w)}%;${m.kind === 'image' ? 'height' : 'min-height'}:${c(m.h)}cqw;` +
     (m.kind === 'image'
       ? ''
-      : `font:${num(s.fw, 400, 100, 900)} ${c(num(s.fs, 16, 6, 400))}cqw/${num(s.lh, 1.5, 0.8, 4)} Inter,'Noto Sans TC','Microsoft JhengHei',sans-serif;color:${col(s.c, '#000000')};text-align:${['left', 'center', 'right'].includes(s.al) ? s.al : 'left'};--pb:${col(s.bg, '#ffffff')};--px:${c(num(s.fs, 16, 6, 400) * Math.max(0, Math.min(1, (num(s.lh, 1.5, 0.8, 4) - 1) / 2)))}cqw`)
+      : `font:${num(s.fw, 400, 100, 900)} ${c(num(s.fs, 16, 6, 400))}cqw/${num(s.lh, 1.5, 0.8, 4)} Inter,'Noto Sans TC','Microsoft JhengHei',sans-serif;color:${ink(s)};text-align:${['left', 'center', 'right'].includes(s.al) ? s.al : 'left'};--pb:${col(s.bg, '#ffffff')};--px:${c(num(s.fs, 16, 6, 400) * Math.max(0, Math.min(1, (num(s.lh, 1.5, 0.8, 4) - 1) / 2)))}cqw`)
   );
 };
 const cls = (m, p) =>
@@ -341,6 +355,15 @@ const mhtml = (m, p) =>
   `<div class="${cls(m, p)}" data-k="${h(m.id)}" style="${h(css(m, p))}"><b${E.ro || !m.by ? '' : ` title="${h(tt`最後修改：${m.by}，${when(m.updated_at)}`)}"`}>${numOf(m)}</b>${m.kind === 'image' ? (m.img_path ? `<img alt="${tt('修改後的圖片')}" draggable="false" src="${h(url(m.img_path) || '')}" style="object-fit:${['cover', 'contain', 'fill'].includes(m.style.fit) ? m.style.fit : 'cover'}">` : '') : `<span ${E.ro || E.mode !== 'after' || m.style.del ? '' : 'contenteditable="plaintext-only" role="textbox" aria-label="' + tt`修改文字 ${numOf(m)}` + '" spellcheck="false"'}>${inner(m, p)}</span>`}${E.ro ? '' : '<u class="nw"></u><u class="ne"></u><u class="sw"></u><u class="se"></u>'}</div>`;
 const drafts = (all) => [...E.M.values()].filter((m) => !m.gone && m.state === 'draft' && (all || m.page_id === E.pid));
 const node = (k) => document.querySelector(`.m[data-k="${CSS.escape(k || '')}"]`);
+// 右側欄最下面的按鈕：控制列蓋到右側欄時停在控制列上方，沒蓋到就貼在最底
+function barPad() {
+  const d = document.querySelector('.dock');
+  if (!d) return;
+  const r = d.getBoundingClientRect(),
+    s = document.documentElement.style;
+  s.setProperty('--dh', r.height + 'px');
+  s.setProperty('--db', (r.right > (innerWidth > 900 ? innerWidth - 360 : 0) ? innerHeight - r.top + 12 : 20) + 'px');
+}
 function dock() {
   $('va').classList.toggle('on', E.mode === 'after');
   $('vb').classList.toggle('on', E.mode === 'before');
@@ -482,7 +505,7 @@ function panel() {
       (l
         .map(
           (x, i) =>
-            `<button class="it ${x.state === 'draft' ? 'draft' : ''}" data-g="${h(x.id)}"><b>${i + 1}</b><small>${what(x)}${x.state === 'draft' ? tt('，待確認') : ''}</small><span>${h((x.style.del ? x.before : x.after) || x.note || (x.kind === 'image' ? tt('新圖片') : tt('還沒填內容')))}</span></button>`,
+            `<button class="it ${x.state === 'draft' ? 'draft' : ''}" data-g="${h(x.id)}"><b>${i + 1}</b><small>${what(x)}${x.state === 'draft' ? tt('，待確認') : ''}</small><span ${x.after && !x.style.del ? 'class="new"' : ''}>${h((x.style.del ? x.before : x.after) || x.note || (x.kind === 'image' ? tt('新圖片') : tt('還沒填內容')))}</span></button>`,
         )
         .join('') || `<p class="mut">${tt('這張截圖還沒有標註。')}</p>`);
     return;
@@ -494,7 +517,7 @@ function panel() {
     `<div class="ph"><h2>${numOf(m)}　${what(m)}</h2><button class="btn" data-a="close">${E.lst ? tt('回清單') : tt('關閉')}</button></div>` +
     (T
       ? (m.before ? `<label>${tt('修改前')}</label><p class="src">${h(m.before)}</p>` : '') +
-        (m.after && !s.del ? `<label>${tt('修改後')}</label><p class="src">${h(m.after)}</p>` : '') +
+        (m.after && !s.del ? `<label>${tt('修改後')}</label><p class="src new">${h(m.after)}</p>` : '') +
         (ln.length
           ? `<label>${tt('連結網址')}</label><p class="src">${ln.map((x) => h(x.t) + '\n<a class="ln" href="' + h(href(x.a)) + '" target="_blank" rel="noopener noreferrer">' + h(href(x.a)) + '</a>').join('\n\n')}</p>`
           : '')

@@ -208,7 +208,7 @@ const EN = {
 "目前測試站的截圖，要修改的地方標在這張上面。要換一張，先到「設定」移除，標註會一起刪除。": "The current Smartling screenshot, which your edits are marked on. To change it, remove it in “Settings” first; its edits are deleted too.",
 "同一頁的原文截圖，只用來對照，不能標註。按「原文版」就能上傳，要更換或移除到「設定」。": "A screenshot of the same page in its original version. It’s for comparison only and can’t be marked. Click “Original” to upload it; replace or remove it in “Settings”.",
 "客戶也看得到": "Clients can see it too",
-"客戶在預覽連結也能切換「原文版」「測試站」「修改後」，還能切換中英文。": "Clients can also switch between “Original”, “Smartling” and “TW Reviewed” in the preview link, and between Chinese and English.",
+"客戶在預覽連結也能切換「原文版」「測試站」「修改後」，一打開是英文，可以切換成中文。": "Clients can also switch between “Original”, “Smartling” and “TW Reviewed” in the preview link. It opens in English and can be switched to Chinese.",
 "調整標註": "Adjusting edits",
 "移動": "Move",
 "文字拖曳旁邊的黑色編號，圖片直接拖曳。": "Drag the black number beside a text edit. Drag an image edit directly.",

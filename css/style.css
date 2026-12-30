@@ -712,6 +712,13 @@ dialog:has(.help) {
   outline-width: 2.5px;
   z-index: 3;
 }
+/* 客戶預覽選到的框 */
+.shot:not(.rw) .m.sel {
+  outline-width: 4px;
+}
+.new {
+  color: #123a7a; /* 和 editor.js 的 NEW 一樣 */
+}
 .m em {
   font-style: normal;
   color: var(--r);
@@ -975,6 +982,23 @@ u.sw {
 }
 .acts2 .btn {
   padding: 0 8px;
+}
+/* 上一個、下一個固定在右側欄最下面；內容太長時在按鈕上方捲動。--db 見 editor.js 的 barPad */
+#panel:not([hidden]):has(> .acts2) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+#panel:has(> .acts2) > * {
+  flex-shrink: 0;
+}
+#panel > .acts2 {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #fff;
+  padding-block: 20px var(--db, 20px);
 }
 .src {
   background: var(--soft);

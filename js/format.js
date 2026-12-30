@@ -201,6 +201,7 @@ function apply(k, v, tag) {
       return y;
     });
     st[BK[k]] = k === 'b' ? (v ? 700 : 400) : v;
+    if (k === 'c') st.cu = 1; // 使用者自己選的顏色
   } else {
     let n = 0;
     l = l.flatMap((x) => {
@@ -242,10 +243,10 @@ function fmt() {
   set('fs', +x.fs || +s.fs || 16);
   set('lh', +s.lh || 1.5);
   for (const [k, d] of [
-    ['c', '#000000'],
-    ['bg', '#ffffff'],
+    ['c', ink(s)],
+    ['bg', col(s.bg, '#ffffff')],
   ]) {
-    set(k, col(x[k], col(s[k], d)));
+    set(k, col(x[k], d));
     const i = f.querySelector(`input[data-s=${k}]`);
     if (i) i.previousElementSibling.style.background = i.value;
   }

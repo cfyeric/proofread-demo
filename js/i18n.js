@@ -8,7 +8,7 @@ const tt = (s, ...v) => {
     (_, i, a, b) => v[i] + (a ? ' ' + (+v[i] === 1 ? a : b) : ''),
   );
 };
-// 編輯畫面固定中文。客戶預覽可以切換：沒選過時依瀏覽器語言，不是中文就用英文
+// 編輯畫面固定中文。客戶預覽一打開是英文，不看瀏覽器語言；可以切換，重新開啟又回到英文
 let langPick;
 const setLang = (l, preview) => {
   lang = l;
@@ -18,10 +18,4 @@ const setLang = (l, preview) => {
   b.textContent = l === 'en' ? '中文' : 'English';
   window.DEMO?.lang?.();
 };
-const langInit = (preview) => {
-  let l = langPick;
-  try {
-    l = localStorage.getItem('proof-view-lang') || l;
-  } catch (e) {}
-  setLang(preview ? l || (/^zh/i.test(navigator.language) ? 'zh' : 'en') : 'zh', preview);
-};
+const langInit = (preview) => setLang(preview ? langPick || 'en' : 'zh', preview);

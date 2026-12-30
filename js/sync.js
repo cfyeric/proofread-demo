@@ -277,7 +277,7 @@ function look(b, im = $('shot').querySelector('img')) {
     }
     const med = (a) => a.sort((x, y) => x - y)[a.length >> 1],
       big = rs.filter((r) => r[1] - r[0] >= 6);
-    const st = { bg: hex(bg), c: hex(best(f)) };
+    const st = { bg: hex(bg), c: hex(best(f)), cu: 0 }; // cu：0＝從截圖讀的字色，1＝使用者自己選的
     if (!big.length || big.length > 60) return st;
     const ih = med(big.map((r) => r[1] - r[0]));
     st.fs = Math.max(8, Math.min(200, Math.round(ih / 0.92)));
